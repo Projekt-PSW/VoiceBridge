@@ -47,7 +47,7 @@ namespace VoiceTranslate.Backend.Controllers
             }
         }
 
-        // 1. Inicjalizacja dokumentu nowej sesji w Firestore
+        
         [HttpGet("start-session")]
         public async Task<IActionResult> StartSession()
         {
@@ -73,7 +73,7 @@ namespace VoiceTranslate.Backend.Controllers
             }
         }
 
-        // 2. Przetwarzanie audio powiązane z konkretną sesją
+        
         [HttpPost("process")]
 public async Task<IActionResult> Process([FromBody] TranscriptionRequest request)
 {
@@ -94,7 +94,7 @@ public async Task<IActionResult> Process([FromBody] TranscriptionRequest request
 
         DocumentReference sessionRef = _firestore.Collection("transcription-sessions").Document(request.SessionId);
 
-        // DYNAMICZNE OBLICZANIE CZASU LOKALNEGO NA PODSTAWIE OFFSETU Z FRONTENDU
+        
         DateTime localTime = DateTime.UtcNow.AddMinutes(-request.TimezoneOffset);
 
         var newItem = new Dictionary<string, object>
@@ -113,7 +113,7 @@ public async Task<IActionResult> Process([FromBody] TranscriptionRequest request
     }
 }
 
-        // 3. Bezpieczne pobieranie historii całej sesji
+        
         [HttpGet("session-history/{sessionId}")]
         public async Task<IActionResult> GetSessionHistory(string sessionId)
         {

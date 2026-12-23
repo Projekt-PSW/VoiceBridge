@@ -1,7 +1,7 @@
-﻿// Zmienna globalna przechowująca unikalny identyfikator sesji dla karty przeglądarki
+﻿
 let currentSessionId = null;
 
-// Wywoływane automatycznie przy starcie strony – tworzy izolowany dokument sesji w Firestore
+
 async function startNewSession() {
     try {
         const response = await fetch('/api/transcription/start-session');
@@ -15,7 +15,7 @@ async function startNewSession() {
     }
 }
 
-// Funkcja zamieniająca nagranie dźwiękowe z przeglądarki na format tekstowy
+
 async function blobToBase64(blob) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -25,7 +25,7 @@ async function blobToBase64(blob) {
     });
 }
 
-// Funkcja wysyłająca nagranie do backendu
+
 async function sendToBackend(base64Audio) {
     const lang = document.getElementById("language").value;
     console.log("Wysyłanie danych do backendu... Język:", lang);
@@ -39,7 +39,7 @@ async function sendToBackend(base64Audio) {
                 AudioContent: base64Audio,
                 LanguageCode: lang,
                 SessionId: currentSessionId,
-                TimezoneOffset: offset // <-- WYSYŁAMY CZAS LOKALNY DO BACKENDU
+                TimezoneOffset: offset 
             })
         });
 
@@ -57,7 +57,7 @@ async function sendToBackend(base64Audio) {
     }
 }
 
-// Pobiera tablicę wszystkich transkrypcji należących wyłącznie do tej sesji
+
 async function fetchSessionHistory() {
     if (!currentSessionId) return [];
     try {
@@ -70,7 +70,7 @@ async function fetchSessionHistory() {
     }
 }
 
-// Pobiera listę języków z serwera i uzupełnia selektor
+
 async function initializeLanguageSelector() {
     const selectElement = document.getElementById('language');
     try {

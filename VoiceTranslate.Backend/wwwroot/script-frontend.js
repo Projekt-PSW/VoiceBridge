@@ -25,7 +25,7 @@ function setButtons(listening) {
     stopBtn.disabled = !listening;
 }
 
-// Pobiera historię sesji i odświeża pole tekstowe czatu
+
 async function refreshChatFromSession() {
     const history = await fetchSessionHistory();
     output.value = history
@@ -114,7 +114,7 @@ copyBtn.addEventListener("click", () => {
 
 output.addEventListener("input", updateCount);
 
-// INICJALIZACJA SYSTEMU SESYJNEGO
+
 window.addEventListener('DOMContentLoaded', async () => {
     startBtn.disabled = true; 
     setStatus("Inicjalizacja sesji...");
