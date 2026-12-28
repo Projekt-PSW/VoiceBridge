@@ -5,7 +5,7 @@ const MEDIA_RECORDER_FORMATS = [
 
 const WAV_TARGET_SAMPLE_RATE = 16000;
 
-function detectAudioSupport() {
+export function detectAudioSupport() {
     if (typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function') {
         for (const format of MEDIA_RECORDER_FORMATS) {
             if (MediaRecorder.isTypeSupported(format.mimeType)) {
@@ -21,14 +21,13 @@ function detectAudioSupport() {
     return { mode: 'unsupported' };
 }
 
-function describeAudioSupport(support) {
+export function describeAudioSupport(support) {
     if (support.mode === 'media-recorder') return `${support.encoding} (${support.mimeType})`;
     if (support.mode === 'wav') return 'LINEAR16 (własny rejestrator WAV)';
     return 'brak obsługi nagrywania';
 }
 
-
-function mergeBuffers(chunks) {
+export function mergeBuffers(chunks) {
     const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
     const result = new Float32Array(total);
     let offset = 0;
@@ -39,7 +38,7 @@ function mergeBuffers(chunks) {
     return result;
 }
 
-function downsampleBuffer(buffer, inputRate, outputRate) {
+export function downsampleBuffer(buffer, inputRate, outputRate) {
     if (outputRate >= inputRate) {
         return { samples: buffer, sampleRate: inputRate };
     }
@@ -66,7 +65,7 @@ function downsampleBuffer(buffer, inputRate, outputRate) {
     return { samples: result, sampleRate: outputRate };
 }
 
-function encodeWav(samples, sampleRate) {
+export function encodeWav(samples, sampleRate) {
     const bytesPerSample = 2;
     const buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
     const view = new DataView(buffer);
@@ -98,7 +97,8 @@ function encodeWav(samples, sampleRate) {
     return new Blob([view], { type: 'audio/wav' });
 }
 
-class WavRecorder {
+// Zapasowy rejestrator: zbiera surowe próbki z mikrofonu i po zatrzymaniu zwraca plik WAV.
+export class WavRecorder {
     constructor() {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         this.context = new AudioContextClass();
@@ -106,7 +106,6 @@ class WavRecorder {
         this.source = null;
         this.processor = null;
     }
-
     async start(stream) {
         if (this.context.state === 'suspended') {
             await this.context.resume();
@@ -121,7 +120,6 @@ class WavRecorder {
         this.source.connect(this.processor);
         this.processor.connect(this.context.destination);
     }
-
     async stop() {
         const inputRate = this.context.sampleRate;
         this.dispose();
@@ -130,7 +128,6 @@ class WavRecorder {
         const { samples, sampleRate } = downsampleBuffer(merged, inputRate, WAV_TARGET_SAMPLE_RATE);
         return { blob: encodeWav(samples, sampleRate), sampleRateHertz: sampleRate };
     }
-
     dispose() {
         if (this.processor) {
             this.processor.disconnect();
