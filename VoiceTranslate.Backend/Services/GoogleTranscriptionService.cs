@@ -1,6 +1,7 @@
 using Google.Cloud.Speech.V1;
 using Google.Cloud.Translation.V2;
 using VoiceTranslate.Backend.Interfaces;
+using VoiceTranslate.Backend.Models;
 
 namespace VoiceTranslate.Backend.Services
 {
@@ -15,13 +16,21 @@ namespace VoiceTranslate.Backend.Services
             _translator = translator;
         }
 
-        public async Task<string> ProcessTranscriptionAsync(string base64Audio, string languageCode)
+        public async Task<string> ProcessTranscriptionAsync(string base64Audio, string languageCode, AudioFormat? format = null)
         {
-            var response = await _speech.RecognizeAsync(new RecognitionConfig {
-                Encoding = RecognitionConfig.Types.AudioEncoding.WebmOpus,
-                SampleRateHertz = 48000,
+            var audioFormat = format ?? AudioFormat.Default;
+
+            var config = new RecognitionConfig {
+                Encoding = MapEncoding(audioFormat.Encoding),
                 LanguageCode = languageCode
-            }, RecognitionAudio.FromBytes(Convert.FromBase64String(base64Audio)));
+            };
+
+            if (audioFormat.SampleRateHertz > 0)
+            {
+                config.SampleRateHertz = audioFormat.SampleRateHertz;
+            }
+
+            var response = await _speech.RecognizeAsync(config, RecognitionAudio.FromBytes(Convert.FromBase64String(base64Audio)));
 
             string text = response.Results.FirstOrDefault()?.Alternatives.FirstOrDefault()?.Transcript ?? "";
 
@@ -34,5 +43,15 @@ namespace VoiceTranslate.Backend.Services
 
             return text;
         }
+
+        private static RecognitionConfig.Types.AudioEncoding MapEncoding(string encoding) =>
+            encoding.Trim().ToUpperInvariant() switch
+            {
+                AudioFormat.WebmOpus => RecognitionConfig.Types.AudioEncoding.WebmOpus,
+                AudioFormat.OggOpus => RecognitionConfig.Types.AudioEncoding.OggOpus,
+                AudioFormat.Linear16 => RecognitionConfig.Types.AudioEncoding.Linear16,
+                AudioFormat.Flac => RecognitionConfig.Types.AudioEncoding.Flac,
+                _ => throw new ArgumentException($"Nieobsługiwane kodowanie audio: {encoding}", nameof(encoding))
+            };
     }
 }

@@ -3,10 +3,6 @@ using System;
 using System.Threading.Tasks;
 using VoiceTranslate.Backend.Interfaces;
 using VoiceTranslate.Backend.Models;
-using System.Linq;
-using System.Collections.Generic;
-using Google.Cloud.Translation.V2;
-using Google.Cloud.Firestore;
 
 namespace VoiceTranslate.Backend.Controllers
 {
@@ -15,14 +11,14 @@ namespace VoiceTranslate.Backend.Controllers
     public class TranscriptionController : ControllerBase
     {
         private readonly ITranscriptionService _service;
-        private readonly TranslationClient _translationClient;
-        private readonly FirestoreDb _firestore;
+        private readonly ILanguageProvider _languages;
+        private readonly ISessionStore _sessions;
 
-        public TranscriptionController(ITranscriptionService service, TranslationClient translationClient, FirestoreDb firestore)
+        public TranscriptionController(ITranscriptionService service, ILanguageProvider languages, ISessionStore sessions)
         {
             _service = service;
-            _translationClient = translationClient;
-            _firestore = firestore;
+            _languages = languages;
+            _sessions = sessions;
         }
 
         [HttpGet("supported-languages")]
@@ -30,14 +26,8 @@ namespace VoiceTranslate.Backend.Controllers
         {
             try
             {
-                var languages = await _translationClient.ListLanguagesAsync(target: "pl");
-                var result = languages.Select(l => new
-                {
-                    code = l.Code,
-                    name = !string.IsNullOrEmpty(l.Name)
-                        ? char.ToUpper(l.Name[0]) + l.Name.Substring(1)
-                        : l.Name
-                });
+                var languages = await _languages.GetSupportedLanguagesAsync();
+                var result = languages.Select(l => new { code = l.Code, name = l.Name });
                 return Ok(result);
             }
             catch (Exception ex)
@@ -47,23 +37,12 @@ namespace VoiceTranslate.Backend.Controllers
             }
         }
 
-        
         [HttpGet("start-session")]
         public async Task<IActionResult> StartSession()
         {
             try
             {
-                string sessionId = Guid.NewGuid().ToString();
-                DocumentReference sessionRef = _firestore.Collection("transcription-sessions").Document(sessionId);
-
-                var sessionData = new Dictionary<string, object>
-                {
-                    { "sessionId", sessionId },
-                    { "createdAt", FieldValue.ServerTimestamp },
-                    { "transcriptions", new List<object>() }
-                };
-
-                await sessionRef.SetAsync(sessionData);
+                string sessionId = await _sessions.CreateSessionAsync();
                 return Ok(new { sessionId = sessionId });
             }
             catch (Exception ex)
@@ -73,79 +52,54 @@ namespace VoiceTranslate.Backend.Controllers
             }
         }
 
-        
         [HttpPost("process")]
-public async Task<IActionResult> Process([FromBody] TranscriptionRequest request)
-{
-    if (string.IsNullOrEmpty(request.SessionId))
-        return BadRequest("Brak identyfikatora sesji.");
-
-    if (string.IsNullOrEmpty(request.AudioContent))
-        return BadRequest("Puste audio");
-
-    try
-    {
-        var recognizedText = await _service.ProcessTranscriptionAsync(request.AudioContent, request.LanguageCode);
-
-        if (string.IsNullOrWhiteSpace(recognizedText))
+        public async Task<IActionResult> Process([FromBody] TranscriptionRequest request)
         {
-            return Ok(new { text = "" });
+            if (string.IsNullOrEmpty(request.SessionId))
+                return BadRequest("Brak identyfikatora sesji.");
+
+            if (string.IsNullOrEmpty(request.AudioContent))
+                return BadRequest("Puste audio");
+
+            if (!AudioFormat.IsSupported(request.AudioEncoding))
+                return BadRequest($"Nieobsługiwany format audio: {request.AudioEncoding}. Obsługiwane: {string.Join(", ", AudioFormat.Supported)}.");
+
+            if (!AudioFormat.IsValidSampleRate(request.SampleRateHertz))
+                return BadRequest("Nieprawidłowa częstotliwość próbkowania (dozwolone 0 albo 8000–48000 Hz).");
+
+            try
+            {
+                var audioFormat = new AudioFormat(request.AudioEncoding.Trim().ToUpperInvariant(), request.SampleRateHertz);
+                var recognizedText = await _service.ProcessTranscriptionAsync(request.AudioContent, request.LanguageCode, audioFormat);
+
+                if (string.IsNullOrWhiteSpace(recognizedText))
+                {
+                    return Ok(new { text = "" });
+                }
+
+                DateTime localTime = DateTime.UtcNow.AddMinutes(-request.TimezoneOffset);
+
+                await _sessions.AddTranscriptionAsync(request.SessionId, localTime.ToString("HH:mm:ss"), recognizedText.Trim());
+                return Ok(new { text = recognizedText });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"PEŁNY BŁĄD PROCESU TRANSKRYPCJI: {ex.ToString()}");
+                return StatusCode(500, new { message = "Wystąpił błąd podczas przetwarzania transkrypcji.", exception = ex.Message });
+            }
         }
 
-        DocumentReference sessionRef = _firestore.Collection("transcription-sessions").Document(request.SessionId);
-
-        
-        DateTime localTime = DateTime.UtcNow.AddMinutes(-request.TimezoneOffset);
-
-        var newItem = new Dictionary<string, object>
-        {
-            { "timestamp", localTime.ToString("HH:mm:ss") },
-            { "content", recognizedText.Trim() }
-        };
-
-        await sessionRef.UpdateAsync("transcriptions", FieldValue.ArrayUnion(newItem));
-        return Ok(new { text = recognizedText });
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"PEŁNY BŁĄD PROCESU TRANSKRYPCJI: {ex.ToString()}");
-        return StatusCode(500, new { message = "Wystąpił błąd podczas przetwarzania transkrypcji.", exception = ex.Message });
-    }
-}
-
-        
         [HttpGet("session-history/{sessionId}")]
         public async Task<IActionResult> GetSessionHistory(string sessionId)
         {
             try
             {
-                DocumentReference sessionRef = _firestore.Collection("transcription-sessions").Document(sessionId);
-                DocumentSnapshot snapshot = await sessionRef.GetSnapshotAsync();
+                var history = await _sessions.GetHistoryAsync(sessionId);
 
-                if (!snapshot.Exists)
+                if (history == null)
                     return NotFound(new { message = "Podana sesja nie istnieje." });
 
-                var resultList = new List<TranscriptionItem>();
-
-                if (snapshot.ContainsField("transcriptions"))
-                {
-                    var rawTranscriptions = snapshot.GetValue<List<object>>("transcriptions");
-                    if (rawTranscriptions != null)
-                    {
-                        foreach (var item in rawTranscriptions)
-                        {
-                            if (item is Dictionary<string, object> dict)
-                            {
-                                resultList.Add(new TranscriptionItem
-                                {
-                                    Timestamp = dict.ContainsKey("timestamp") ? dict["timestamp"]?.ToString() ?? "" : "",
-                                    Content = dict.ContainsKey("content") ? dict["content"]?.ToString() ?? "" : ""
-                                });
-                            }
-                        }
-                    }
-                }
-                return Ok(resultList);
+                return Ok(history);
             }
             catch (Exception ex)
             {

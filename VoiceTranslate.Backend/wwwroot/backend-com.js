@@ -1,6 +1,4 @@
-﻿
-let currentSessionId = null;
-
+﻿let currentSessionId = null;
 
 async function startNewSession() {
     try {
@@ -15,7 +13,6 @@ async function startNewSession() {
     }
 }
 
-
 async function blobToBase64(blob) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -25,8 +22,7 @@ async function blobToBase64(blob) {
     });
 }
 
-
-async function sendToBackend(base64Audio) {
+async function sendToBackend(base64Audio, audioFormat) {
     const lang = document.getElementById("language").value;
     console.log("Wysyłanie danych do backendu... Język:", lang);
     const offset = new Date().getTimezoneOffset();
@@ -39,7 +35,9 @@ async function sendToBackend(base64Audio) {
                 AudioContent: base64Audio,
                 LanguageCode: lang,
                 SessionId: currentSessionId,
-                TimezoneOffset: offset 
+                TimezoneOffset: offset, // <-- WYSYŁAMY CZAS LOKALNY DO BACKENDU
+                AudioEncoding: audioFormat.encoding,
+                SampleRateHertz: audioFormat.sampleRateHertz
             })
         });
 
@@ -57,7 +55,6 @@ async function sendToBackend(base64Audio) {
     }
 }
 
-
 async function fetchSessionHistory() {
     if (!currentSessionId) return [];
     try {
@@ -69,7 +66,6 @@ async function fetchSessionHistory() {
         return [];
     }
 }
-
 
 async function initializeLanguageSelector() {
     const selectElement = document.getElementById('language');
