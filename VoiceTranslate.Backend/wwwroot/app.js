@@ -1,11 +1,13 @@
 import { getSessionId, startNewSession, blobToBase64, sendToBackend, fetchSessionHistory, fetchSupportedLanguages } from './api.js';
 import { audioSupport, AudioRecorder } from './recorder.js';
 import { describeAudioSupport } from './audio-format.js';
+import { getCurrentRoute, onRouteChange } from './router.js';
 import {
     startBtn, stopBtn, clearBtn, copyBtn, output,
     updateCount, setStatus, setButtons, renderHistory, appendSystemMessage,
-    getSelectedLanguage, populateLanguageSelect, showAudioFormat
+    getSelectedLanguage, populateLanguageSelect, showAudioFormat, showScreen
 } from './view.js';
+
 
 async function refreshChatFromSession() {
     const history = await fetchSessionHistory();
@@ -82,7 +84,7 @@ copyBtn.addEventListener("click", () => {
 
 output.addEventListener("input", updateCount);
 
-// Ładuje listę języków z serwera i uzupełnia selektor.
+
 async function loadLanguages() {
     try {
         populateLanguageSelect(await fetchSupportedLanguages());
@@ -91,7 +93,7 @@ async function loadLanguages() {
     }
 }
 
-async function init() {
+async function initHome() {
     startBtn.disabled = true;
     setStatus("Inicjalizacja sesji...");
 
@@ -107,6 +109,22 @@ async function init() {
 
     showAudioFormat(describeAudioSupport(audioSupport));
     updateCount();
+}
+
+let homeInitialized = false;
+
+function renderRoute(route) {
+    showScreen(route);
+
+    if (route.name === "home" && !homeInitialized) {
+        homeInitialized = true;
+        initHome();
+    }
+}
+
+function init() {
+    onRouteChange(renderRoute);
+    renderRoute(getCurrentRoute());
 }
 
 if (document.readyState === "loading") {
