@@ -1,5 +1,3 @@
-// Warstwa widoku: odwołania do elementów strony i funkcje, które zmieniają jej wygląd. Bez komunikacji z backendem.
-
 export const startBtn = document.getElementById("startBtn");
 export const stopBtn = document.getElementById("stopBtn");
 export const clearBtn = document.getElementById("clearBtn");
@@ -62,4 +60,24 @@ export function showAudioFormat(description) {
     label.textContent = "Format nagrywania: ";
     infoBox.appendChild(label);
     infoBox.appendChild(document.createTextNode(description));
+}
+
+export function showScreen(route) {
+    const screens = {
+        "home": document.getElementById("screen-home"),
+        "join": document.getElementById("screen-join"),
+        "room": document.getElementById("screen-room"),
+        "not-found": document.getElementById("screen-not-found")
+    };
+
+    Object.entries(screens).forEach(([name, element]) => {
+        if (element) element.hidden = name !== route.name;
+    });
+
+    if (route.name === "join") {
+        document.getElementById("joinCode").textContent = route.params.code;
+    }
+    if (route.name === "room") {
+        document.getElementById("roomId").textContent = route.params.roomId;
+    }
 }

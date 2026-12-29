@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Speech to Text</title>
-  <link rel="stylesheet" href="style-frontend.css" />
+  <link rel="stylesheet" href="/style-frontend.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -16,14 +16,15 @@
       </p>
     </header>
 
+    <section id="screen-home">
     <main class="card">
       <section class="controls">
         <div class="field">
           <label for="language">Język rozpoznawania</label>
           <select id="language">
             <option value="pl-PL" selected>Polski</option>
-            <option value="en-US">English [US]</option>
-            <option value="en-GB">English [UK]</option>
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
             <option value="de-DE">Deutsch</option>
             <option value="fr-FR">Français</option>
             <option value="es-ES">Español</option>
@@ -59,7 +60,34 @@
         <strong>Projekt:</strong> Aplikacja Speech-To-Text
       </section>
     </main>
+    </section>
+
+    <section id="screen-join" hidden>
+      <div class="card screen-placeholder">
+        <h2>Dołączanie do pokoju</h2>
+        <p>Kod zaproszenia: <strong class="code-badge" id="joinCode">—</strong></p>
+        <p class="muted">Ten ekran jest w budowie (sprint 2).</p>
+        <a href="/">Wróć na stronę główną</a>
+      </div>
+    </section>
+
+    <section id="screen-room" hidden>
+      <div class="card screen-placeholder">
+        <h2>Pokój</h2>
+        <p>Identyfikator pokoju: <strong class="code-badge" id="roomId">—</strong></p>
+        <p class="muted">Ten ekran jest w budowie (sprint 2 i 3).</p>
+        <a href="/">Wróć na stronę główną</a>
+      </div>
+    </section>
+
+    <section id="screen-not-found" hidden>
+      <div class="card screen-placeholder">
+        <h2>Nie znaleziono strony</h2>
+        <p class="muted">Sprawdź adres albo wróć na stronę główną.</p>
+        <a href="/">Wróć na stronę główną</a>
+      </div>
+    </section>
   </div>
-    <script type="module" src="app.js"></script>
+    <script type="module" src="/app.js"></script>
 </body>
 </html>
