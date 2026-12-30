@@ -6,26 +6,20 @@ using VoiceTranslate.Backend.Interfaces;
 using VoiceTranslate.Backend.Options;
 using VoiceTranslate.Backend.Services;
 
-
 var builder = WebApplication.CreateBuilder(args);
-
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer(); 
 builder.Services.AddSwaggerGen();           
 
-
 bool isCloudReady = false;
 try {
-    
     GoogleCredential.GetApplicationDefault();
     isCloudReady = true;
 } catch { isCloudReady = false; }
 
-
 if (isCloudReady)
 {
-    
     var gcp = builder.Configuration.GetSection(GcpOptions.SectionName).Get<GcpOptions>() ?? new GcpOptions();
     if (string.IsNullOrWhiteSpace(gcp.ProjectId))
     {
@@ -44,6 +38,7 @@ if (isCloudReady)
     builder.Services.AddScoped<ITranscriptionService, GoogleTranscriptionService>();
     builder.Services.AddSingleton<ILanguageProvider, GoogleLanguageProvider>();
     builder.Services.AddSingleton<ISessionStore, FirestoreSessionStore>();
+    builder.Services.AddSingleton<IRoomRepository, FirestoreRoomRepository>();
     Console.WriteLine(">>> SYSTEM: Tryb Google Cloud");
 }
 else
@@ -51,12 +46,11 @@ else
     builder.Services.AddScoped<ITranscriptionService, MockTranscriptionService>();
     builder.Services.AddSingleton<ILanguageProvider, MockLanguageProvider>();
     builder.Services.AddSingleton<ISessionStore, InMemorySessionStore>();
+    builder.Services.AddSingleton<IRoomRepository, InMemoryRoomRepository>();
     Console.WriteLine(">>> SYSTEM: Tryb Mockup");
 }
 
-
 var app = builder.Build();
-
 
 app.UseSwagger();
 app.UseSwaggerUI(c =>
