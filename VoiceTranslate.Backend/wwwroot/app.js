@@ -3,7 +3,7 @@ import { audioSupport, AudioRecorder } from './recorder.js';
 import { describeAudioSupport } from './audio-format.js';
 import { getCurrentRoute, onRouteChange } from './router.js';
 import { initLobby, populateRoomLanguages } from './lobby.js';
-import { enterRoom } from './room.js';
+import { initRoom, enterRoom, leaveRoom } from './room.js';
 import {
     startBtn, stopBtn, clearBtn, copyBtn, output,
     updateCount, setStatus, setButtons, renderHistory, appendSystemMessage,
@@ -116,6 +116,8 @@ async function initHome() {
 let homeInitialized = false;
 
 function renderRoute(route) {
+    if (route.name !== "room") leaveRoom();
+
     showScreen(route);
 
     if (route.name === "home" && !homeInitialized) {
@@ -130,6 +132,7 @@ function renderRoute(route) {
 
 function init() {
     initLobby();
+    initRoom();
     onRouteChange(renderRoute);
     renderRoute(getCurrentRoute());
 }

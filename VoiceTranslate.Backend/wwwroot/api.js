@@ -38,7 +38,7 @@ export async function sendToBackend(base64Audio, languageCode, audioFormat) {
                 AudioContent: base64Audio,
                 LanguageCode: languageCode,
                 SessionId: currentSessionId,
-                TimezoneOffset: offset,
+                TimezoneOffset: offset, 
                 AudioEncoding: audioFormat.encoding,
                 SampleRateHertz: audioFormat.sampleRateHertz
             })
@@ -115,4 +115,10 @@ function postJson(url, body) {
 
 export function createRoom(nick, language) {
     return postJson('/api/rooms', { nick, language });
+}
+
+export function fetchRoom(roomId, token) {
+    return requestJson(`/api/rooms/${encodeURIComponent(roomId)}`, {
+        headers: { 'X-Participant-Token': token }
+    });
 }

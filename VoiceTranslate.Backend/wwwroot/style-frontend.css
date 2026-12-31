@@ -271,6 +271,47 @@ textarea {
   font-size: 0.95rem;
 }
 
+.room-panel h2 {
+  margin: 0 0 8px;
+}
+
+.room-panel p {
+  margin: 0 0 12px;
+}
+
+.invite-box {
+  display: grid;
+  gap: 4px;
+  margin: 18px 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(96, 165, 250, 0.08);
+  border: 1px solid rgba(96, 165, 250, 0.14);
+  text-align: center;
+}
+
+.invite-box .inline-row {
+  text-align: left;
+}
+
+.qr-box {
+  width: min(100%, 260px);
+  margin: 6px auto 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.qr-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.qr-box:empty {
+  display: none;
+}
+
 [hidden] {
   display: none !important;
 }
