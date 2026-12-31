@@ -2,12 +2,13 @@ import { getSessionId, startNewSession, blobToBase64, sendToBackend, fetchSessio
 import { audioSupport, AudioRecorder } from './recorder.js';
 import { describeAudioSupport } from './audio-format.js';
 import { getCurrentRoute, onRouteChange } from './router.js';
+import { initLobby, populateRoomLanguages } from './lobby.js';
+import { enterRoom } from './room.js';
 import {
     startBtn, stopBtn, clearBtn, copyBtn, output,
     updateCount, setStatus, setButtons, renderHistory, appendSystemMessage,
     getSelectedLanguage, populateLanguageSelect, showAudioFormat, showScreen
 } from './view.js';
-
 
 async function refreshChatFromSession() {
     const history = await fetchSessionHistory();
@@ -84,10 +85,11 @@ copyBtn.addEventListener("click", () => {
 
 output.addEventListener("input", updateCount);
 
-
 async function loadLanguages() {
     try {
-        populateLanguageSelect(await fetchSupportedLanguages());
+        const languages = await fetchSupportedLanguages();
+        populateLanguageSelect(languages);
+        populateRoomLanguages(languages);
     } catch (error) {
         console.error('Nie udało się załadować języków:', error);
     }
@@ -120,9 +122,14 @@ function renderRoute(route) {
         homeInitialized = true;
         initHome();
     }
+
+    if (route.name === "room") {
+        enterRoom(route.params.roomId);
+    }
 }
 
 function init() {
+    initLobby();
     onRouteChange(renderRoute);
     renderRoute(getCurrentRoute());
 }

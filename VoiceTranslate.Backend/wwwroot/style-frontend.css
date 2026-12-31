@@ -95,12 +95,14 @@ label {
 
 select,
 textarea,
+input,
 button {
   font: inherit;
 }
 
 select,
-textarea {
+textarea,
+input[type="text"] {
   width: 100%;
   border: 1px solid rgba(148, 163, 184, 0.2);
   background: rgba(15, 23, 42, 0.78);
@@ -110,12 +112,14 @@ textarea {
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-select {
+select,
+input[type="text"] {
   padding: 14px 16px;
 }
 
 select:focus,
-textarea:focus {
+textarea:focus,
+input[type="text"]:focus {
   border-color: rgba(96, 165, 250, 0.8);
   box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.15);
 }
@@ -221,6 +225,50 @@ textarea {
   color: var(--muted);
   background: rgba(96, 165, 250, 0.08);
   border: 1px solid rgba(96, 165, 250, 0.14);
+}
+
+#screen-home > .card + .card {
+  margin-top: 20px;
+}
+
+.room-card h2 {
+  margin: 0 0 8px;
+}
+
+.room-card p.muted {
+  margin: 0 0 18px;
+}
+
+.stack {
+  display: grid;
+  gap: 14px;
+}
+
+.stack + .stack {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.inline-row {
+  display: flex;
+  gap: 12px;
+}
+
+.inline-row .btn {
+  flex: none;
+}
+
+.code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.form-error {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.95rem;
 }
 
 [hidden] {

@@ -1,6 +1,4 @@
-﻿// Komunikacja z backendem. Moduł nie dotyka interfejsu użytkownika.
-
-let currentSessionId = null;
+﻿let currentSessionId = null;
 
 export function getSessionId() {
     return currentSessionId;
@@ -40,7 +38,7 @@ export async function sendToBackend(base64Audio, languageCode, audioFormat) {
                 AudioContent: base64Audio,
                 LanguageCode: languageCode,
                 SessionId: currentSessionId,
-                TimezoneOffset: offset, // <-- WYSYŁAMY CZAS LOKALNY DO BACKENDU
+                TimezoneOffset: offset,
                 AudioEncoding: audioFormat.encoding,
                 SampleRateHertz: audioFormat.sampleRateHertz
             })
@@ -76,4 +74,45 @@ export async function fetchSupportedLanguages() {
     const response = await fetch('/api/transcription/supported-languages');
     if (!response.ok) throw new Error('Błąd API');
     return await response.json();
+}
+
+export class ApiError extends Error {
+    constructor(status, message) {
+        super(message);
+        this.name = 'ApiError';
+        this.status = status;
+    }
+}
+
+async function requestJson(url, options) {
+    let response;
+    try {
+        response = await fetch(url, options);
+    } catch (error) {
+        console.error('Błąd sieci:', error);
+        throw new ApiError(0, 'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.');
+    }
+
+    let data = null;
+    try {
+        data = await response.json();
+    } catch (error) {
+    }
+
+    if (!response.ok) {
+        throw new ApiError(response.status, (data && data.message) || `Błąd serwera (${response.status}).`);
+    }
+    return data;
+}
+
+function postJson(url, body) {
+    return requestJson(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+}
+
+export function createRoom(nick, language) {
+    return postJson('/api/rooms', { nick, language });
 }
