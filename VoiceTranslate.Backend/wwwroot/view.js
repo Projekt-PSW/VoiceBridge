@@ -77,7 +77,4 @@ export function showScreen(route) {
     if (route.name === "join") {
         document.getElementById("joinCode").textContent = route.params.code;
     }
-    if (route.name === "room") {
-        document.getElementById("roomId").textContent = route.params.roomId;
-    }
 }

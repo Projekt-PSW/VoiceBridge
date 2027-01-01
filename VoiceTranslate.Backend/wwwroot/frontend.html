@@ -17,6 +17,33 @@
     </header>
 
     <section id="screen-home">
+    <section class="card room-card" id="roomLobby">
+      <h2>Rozmowa w pokoju</h2>
+      <p class="muted">Utwórz pokój i zaproś drugą osobę, albo wpisz kod zaproszenia, który dostałeś.</p>
+
+      <form id="createRoomForm" class="stack" novalidate>
+        <div class="field">
+          <label for="roomNick">Twój nick</label>
+          <input id="roomNick" type="text" maxlength="30" autocomplete="nickname" />
+        </div>
+        <div class="field">
+          <label for="roomLanguage">Twój język</label>
+          <select id="roomLanguage"></select>
+        </div>
+        <button type="submit" id="createRoomBtn" class="btn btn-primary">Utwórz pokój</button>
+        <p class="form-error" id="createRoomError" role="alert" hidden></p>
+      </form>
+
+      <form id="joinByCodeForm" class="stack" novalidate>
+        <label for="joinCodeInput">Mam kod zaproszenia</label>
+        <div class="inline-row">
+          <input id="joinCodeInput" class="code-input" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="np. K7M2QX9D" />
+          <button type="submit" class="btn btn-secondary">Dołącz</button>
+        </div>
+        <p class="form-error" id="joinCodeError" role="alert" hidden></p>
+      </form>
+    </section>
+
     <main class="card">
       <section class="controls">
         <div class="field">
@@ -72,9 +99,16 @@
     </section>
 
     <section id="screen-room" hidden>
-      <div class="card screen-placeholder">
+      <div class="card screen-placeholder" id="roomNoAccess" hidden>
+        <h2>Brak dostępu do pokoju</h2>
+        <p class="muted">Ta karta przeglądarki nie jest uczestnikiem tego pokoju. Dołącz kodem zaproszenia albo utwórz własny pokój.</p>
+        <a href="/">Wróć na stronę główną</a>
+      </div>
+
+      <div class="card screen-placeholder" id="roomView" hidden>
         <h2>Pokój</h2>
-        <p>Identyfikator pokoju: <strong class="code-badge" id="roomId">—</strong></p>
+        <p>Kod zaproszenia: <strong class="code-badge" id="roomInviteCode">—</strong></p>
+        <p class="muted">Jesteś: <span id="roomNickLabel">—</span></p>
         <p class="muted">Ten ekran jest w budowie (sprint 2 i 3).</p>
         <a href="/">Wróć na stronę główną</a>
       </div>
