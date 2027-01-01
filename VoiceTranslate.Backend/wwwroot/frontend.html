@@ -93,7 +93,7 @@
       <div class="card screen-placeholder">
         <h2>Dołączanie do pokoju</h2>
         <p>Kod zaproszenia: <strong class="code-badge" id="joinCode">—</strong></p>
-        <p class="muted">Ten ekran jest w budowie (sprint 2).</p>
+        <p class="muted"></p>
         <a href="/">Wróć na stronę główną</a>
       </div>
     </section>
@@ -101,16 +101,30 @@
     <section id="screen-room" hidden>
       <div class="card screen-placeholder" id="roomNoAccess" hidden>
         <h2>Brak dostępu do pokoju</h2>
-        <p class="muted">Ta karta przeglądarki nie jest uczestnikiem tego pokoju. Dołącz kodem zaproszenia albo utwórz własny pokój.</p>
+        <p class="muted">Dołącz kodem zaproszenia albo utwórz własny pokój.</p>
         <a href="/">Wróć na stronę główną</a>
       </div>
 
-      <div class="card screen-placeholder" id="roomView" hidden>
+      <div class="card room-panel" id="roomView" hidden>
         <h2>Pokój</h2>
-        <p>Kod zaproszenia: <strong class="code-badge" id="roomInviteCode">—</strong></p>
-        <p class="muted">Jesteś: <span id="roomNickLabel">—</span></p>
-        <p class="muted">Ten ekran jest w budowie (sprint 2 i 3).</p>
-        <a href="/">Wróć na stronę główną</a>
+        <p class="muted">Jesteś: <strong id="roomNickLabel">—</strong></p>
+
+        <section id="roomInvite" class="invite-box">
+          <p>Zaproś drugą osobę: zeskanuj kod QR lub podaj jej kod zaproszenia.</p>
+          <div id="roomQr" class="qr-box"></div>
+          <p>Kod zaproszenia: <strong class="code-badge" id="roomInviteCode">—</strong></p>
+          <div class="inline-row">
+            <input id="roomInviteLink" type="text" readonly aria-label="Link zaproszenia" />
+            <button type="button" id="copyInviteBtn" class="btn btn-secondary">Kopiuj link</button>
+          </div>
+          <p class="muted" id="copyInviteStatus" role="status" hidden></p>
+        </section>
+
+        <p id="roomFullInfo" class="muted" hidden>Komplet uczestników jest w pokoju.</p>
+        <p id="roomParticipants" class="muted">Uczestnicy: —</p>
+        <p id="roomExpires" class="muted"></p>
+        <p class="form-error" id="roomError" role="alert" hidden></p>
+        <p><a href="/">Wróć na stronę główną</a></p>
       </div>
     </section>
 
