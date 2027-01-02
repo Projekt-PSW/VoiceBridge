@@ -97,6 +97,7 @@ async function requestJson(url, options) {
     try {
         data = await response.json();
     } catch (error) {
+        console.error('Błąd parsowania JSON:', error);
     }
 
     if (!response.ok) {
@@ -115,6 +116,10 @@ function postJson(url, body) {
 
 export function createRoom(nick, language) {
     return postJson('/api/rooms', { nick, language });
+}
+
+export function joinRoom(inviteCode, nick, language) {
+    return postJson('/api/rooms/join', { inviteCode, nick, language });
 }
 
 export function fetchRoom(roomId, token) {

@@ -1,9 +1,11 @@
-import { getSessionId, startNewSession, blobToBase64, sendToBackend, fetchSessionHistory, fetchSupportedLanguages } from './api.js';
+import { getSessionId, startNewSession, blobToBase64, sendToBackend, fetchSessionHistory } from './api.js';
 import { audioSupport, AudioRecorder } from './recorder.js';
 import { describeAudioSupport } from './audio-format.js';
 import { getCurrentRoute, onRouteChange } from './router.js';
 import { initLobby, populateRoomLanguages } from './lobby.js';
 import { initRoom, enterRoom, leaveRoom } from './room.js';
+import { initJoin, enterJoin } from './join.js';
+import { ensureLanguages } from './languages.js';
 import {
     startBtn, stopBtn, clearBtn, copyBtn, output,
     updateCount, setStatus, setButtons, renderHistory, appendSystemMessage,
@@ -87,7 +89,7 @@ output.addEventListener("input", updateCount);
 
 async function loadLanguages() {
     try {
-        const languages = await fetchSupportedLanguages();
+        const languages = await ensureLanguages();
         populateLanguageSelect(languages);
         populateRoomLanguages(languages);
     } catch (error) {
@@ -125,6 +127,10 @@ function renderRoute(route) {
         initHome();
     }
 
+    if (route.name === "join") {
+        enterJoin(route.params.code);
+    }
+
     if (route.name === "room") {
         enterRoom(route.params.roomId);
     }
@@ -133,6 +139,7 @@ function renderRoute(route) {
 function init() {
     initLobby();
     initRoom();
+    initJoin();
     onRouteChange(renderRoute);
     renderRoute(getCurrentRoute());
 }
