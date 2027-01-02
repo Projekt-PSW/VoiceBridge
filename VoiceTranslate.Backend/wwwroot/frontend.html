@@ -118,9 +118,17 @@
         <a href="/">Wróć na stronę główną</a>
       </div>
 
-      <div class="card room-panel" id="roomView" hidden>
-        <h2>Pokój</h2>
-        <p class="muted">Jesteś: <strong id="roomNickLabel">—</strong></p>
+      <div class="card room-panel chat-panel" id="roomView" hidden>
+        <header class="chat-header">
+          <div class="chat-header-main">
+            <h2>Pokój <span class="code-badge" id="roomHeaderCode">—</span></h2>
+            <p class="muted" id="roomParticipants">Uczestnicy: —</p>
+          </div>
+          <div class="chat-header-side">
+            <span class="muted">Jesteś: <strong id="roomNickLabel">—</strong></span>
+            <a href="/">Wyjdź</a>
+          </div>
+        </header>
 
         <section id="roomInvite" class="invite-box">
           <p>Zaproś drugą osobę: zeskanuj kod QR telefonem albo podaj jej kod zaproszenia.</p>
@@ -134,10 +142,18 @@
         </section>
 
         <p id="roomFullInfo" class="muted" hidden>Komplet uczestników jest w pokoju.</p>
-        <p id="roomParticipants" class="muted">Uczestnicy: —</p>
         <p id="roomExpires" class="muted"></p>
         <p class="form-error" id="roomError" role="alert" hidden></p>
-        <p><a href="/">Wróć na stronę główną</a></p>
+
+        <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Wiadomości w pokoju" tabindex="0">
+          <p class="chat-empty muted" id="chatEmpty">Brak wiadomości. Nagrywanie i tłumaczenie pojawią się w kolejnym etapie prac.</p>
+        </div>
+
+        <footer class="record-panel">
+          <button type="button" id="roomStartBtn" class="btn btn-primary" disabled>Start</button>
+          <button type="button" id="roomStopBtn" class="btn btn-secondary" disabled>Stop</button>
+          <span class="muted record-hint">Nagrywanie wkrótce</span>
+        </footer>
       </div>
     </section>
 
