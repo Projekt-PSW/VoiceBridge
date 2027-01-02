@@ -1,7 +1,8 @@
 import { createRoom, ApiError } from './api.js';
 import { saveRoomSession } from './room-session.js';
 import { navigate } from './router.js';
-import { validateNick, normalizeInviteCode, isValidInviteCode, pickDefaultLanguage } from './input-rules.js';
+import { validateNick, normalizeInviteCode, isValidInviteCode } from './input-rules.js';
+import { fillLanguageSelect } from './languages.js';
 
 const byId = id => document.getElementById(id);
 
@@ -11,18 +12,7 @@ function showError(element, text) {
 }
 
 export function populateRoomLanguages(languages) {
-    const select = byId('roomLanguage');
-    if (!select) return;
-
-    select.innerHTML = '';
-    languages.forEach(lang => {
-        const option = document.createElement('option');
-        option.value = lang.code;
-        option.textContent = lang.name;
-        select.appendChild(option);
-    });
-
-    select.value = pickDefaultLanguage(languages.map(lang => lang.code), navigator.language);
+    fillLanguageSelect(byId('roomLanguage'), languages);
 }
 
 async function handleCreateRoom(event) {

@@ -90,18 +90,31 @@
     </section>
 
     <section id="screen-join" hidden>
-      <div class="card screen-placeholder">
+      <div class="card room-card">
         <h2>Dołączanie do pokoju</h2>
         <p>Kod zaproszenia: <strong class="code-badge" id="joinCode">—</strong></p>
-        <p class="muted"></p>
-        <a href="/">Wróć na stronę główną</a>
+
+        <form id="joinRoomForm" class="stack" novalidate>
+          <div class="field">
+            <label for="joinNick">Twój nick</label>
+            <input id="joinNick" type="text" maxlength="30" autocomplete="nickname" />
+          </div>
+          <div class="field">
+            <label for="joinLanguage">Twój język</label>
+            <select id="joinLanguage"></select>
+          </div>
+          <button type="submit" id="joinRoomBtn" class="btn btn-primary">Dołącz do pokoju</button>
+          <p class="form-error" id="joinRoomError" role="alert" hidden></p>
+        </form>
+
+        <p><a href="/">Wróć na stronę główną</a></p>
       </div>
     </section>
 
     <section id="screen-room" hidden>
       <div class="card screen-placeholder" id="roomNoAccess" hidden>
         <h2>Brak dostępu do pokoju</h2>
-        <p class="muted">Dołącz kodem zaproszenia albo utwórz własny pokój.</p>
+        <p class="muted">Ta karta przeglądarki nie jest uczestnikiem tego pokoju. Dołącz kodem zaproszenia albo utwórz własny pokój.</p>
         <a href="/">Wróć na stronę główną</a>
       </div>
 
@@ -110,7 +123,7 @@
         <p class="muted">Jesteś: <strong id="roomNickLabel">—</strong></p>
 
         <section id="roomInvite" class="invite-box">
-          <p>Zaproś drugą osobę: zeskanuj kod QR lub podaj jej kod zaproszenia.</p>
+          <p>Zaproś drugą osobę: zeskanuj kod QR telefonem albo podaj jej kod zaproszenia.</p>
           <div id="roomQr" class="qr-box"></div>
           <p>Kod zaproszenia: <strong class="code-badge" id="roomInviteCode">—</strong></p>
           <div class="inline-row">
