@@ -1,6 +1,7 @@
 import { fetchRoom, ApiError } from './api.js';
 import { loadRoomSession, clearRoomSession } from './room-session.js';
 import { renderQr } from './qr.js';
+import { clearMessages, showDemoMessages } from './chat-view.js';
 
 export const POLL_INTERVAL_MS = 3000;
 
@@ -33,6 +34,7 @@ function renderInvite(inviteCode) {
 
     const link = `${location.origin}/join/${inviteCode}`;
     setText('roomInviteCode', inviteCode);
+    setText('roomHeaderCode', inviteCode);
     byId('roomInviteLink').value = link;
     renderQr(byId('roomQr'), link, `Kod QR zaproszenia do pokoju, kod ${inviteCode}`);
 }
@@ -123,6 +125,9 @@ export function enterRoom(roomId) {
     activeRoomId = roomId;
     renderedInviteCode = null;
     setText('roomNickLabel', session.nick);
+    setText('roomHeaderCode', session.inviteCode ?? '—');
+    clearMessages();
+    if (new URLSearchParams(location.search).get('demo') === '1') showDemoMessages(session.nick);
     setText('roomParticipants', 'Uczestnicy: ładowanie…');
     setText('roomExpires', '');
     byId('copyInviteStatus').hidden = true;
@@ -130,7 +135,7 @@ export function enterRoom(roomId) {
     byId('roomInvite').hidden = false;
     byId('roomFullInfo').hidden = true;
     showRoomError('');
-    
+
     renderInvite(session.inviteCode);
 
     refresh(roomId, session);

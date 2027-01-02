@@ -227,6 +227,7 @@ textarea {
   border: 1px solid rgba(96, 165, 250, 0.14);
 }
 
+/* --- Formularze pokoju (ekran startowy) --- */
 #screen-home > .card + .card {
   margin-top: 20px;
 }
@@ -257,6 +258,22 @@ textarea {
 
 .inline-row .btn {
   flex: none;
+}
+
+.inline-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.room-card a,
+.room-panel a {
+  color: var(--primary);
+}
+
+@media (max-width: 480px) {
+  .invite-box .inline-row {
+    flex-direction: column;
+  }
 }
 
 .code-input {
@@ -370,5 +387,119 @@ textarea {
 
   textarea {
     min-height: 240px;
+  }
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: min(85vh, 760px);
+  min-height: min(85dvh, 760px);
+  padding: 16px;
+}
+
+.chat-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 16px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.chat-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.chat-header p {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.chat-header-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.chat-messages {
+  flex: 1 1 auto;
+  min-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-empty {
+  margin: auto;
+  text-align: center;
+  max-width: 32ch;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble p {
+  margin: 0;
+}
+
+.chat-bubble-own {
+  align-self: flex-end;
+  background: rgba(59, 130, 246, 0.28);
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble-other {
+  align-self: flex-start;
+  background: rgba(148, 163, 184, 0.16);
+  border-bottom-left-radius: 4px;
+}
+
+.chat-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.chat-translated {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.record-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--panel-border);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.record-hint {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .chat-panel {
+    padding: 24px;
+  }
+  .chat-bubble {
+    max-width: 70%;
   }
 }
